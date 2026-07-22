@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Romaneio Florestal Vimef — Preenchimento</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Source+Sans+3:wght@300;400;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --g900:#081c15;--g800:#1b4332;--g700:#2d6a4f;--g600:#40916c;--g500:#52b788;
+  --g400:#74c69d;--g200:#b7e4c7;--g100:#d8f3dc;--g50:#f0fdf4;
+  --ink:#1a1a2e;--ink2:#374151;--ink3:#6b7280;
+  --bg:#f3f4f6;--card:#fff;
+  --amber:#f59e0b;--blue:#3b82f6;--red:#ef4444;--orange:#ea7c1e;--teal:#0d9488;--purple:#7c3aed;
+  --shadow:0 2px 10px rgba(0,0,0,.08);--shadow-lg:0 8px 28px rgba(0,0,0,.13);
+  --r:12px;--fh:'Montserrat',sans-serif;--fb:'Source Sans 3',sans-serif;--fm:'JetBrains Mono',monospace;
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--fb);background:var(--bg);color:var(--ink2);font-size:15px;line-height:1.6}
+
+/* NAV */
+.nav{background:linear-gradient(90deg,var(--g900),var(--g800));color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 18px;height:54px;position:sticky;top:0;z-index:200;box-shadow:0 2px 14px rgba(0,0,0,.4)}
+.nav-brand{font-family:var(--fh);font-weight:800;font-size:14px;display:flex;align-items:center;gap:10px}
+.badge{padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.badge-c{background:var(--orange);color:#fff}
+.badge-p{background:var(--g500);color:#fff}
+.nav-btns{display:flex;gap:6px;flex-wrap:wrap}
+.nb{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.2);color:#fff;padding:7px 12px;border-radius:7px;cursor:pointer;font-family:var(--fb);font-size:11px;font-weight:700;display:flex;align-items:center;gap:4px;transition:background .18s;white-space:nowrap}
+.nb:hover{background:rgba(255,255,255,.23)}
+.nb.g{background:var(--g600);border-color:var(--g500)}.nb.g:hover{background:var(--g500)}
+
+/* OBRA INFO BAR */
+.obra-bar{background:var(--card);border-bottom:3px solid var(--g600);padding:18px 18px}
+.obra-inner{max-width:1340px;margin:0 auto;display:grid;grid-template-columns:150px 1fr;gap:22px;align-items:start}
+.logos-col{display:flex;flex-direction:column;gap:10px;align-items:center}
+.logo-slot{position:relative;width:140px;height:78px}
+.logo-slot img{max-width:140px;max-height:78px;object-fit:contain;border-radius:7px;display:block;margin:0 auto}
+.logo-ph{width:140px;height:78px;border:2px dashed var(--g400);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--g600);text-align:center;padding:6px;line-height:1.4}
+.logo-ph.editable{cursor:pointer}.logo-ph.editable:hover{background:var(--g50)}
+.logo-remove-btn{position:absolute;top:2px;right:2px;background:rgba(220,38,38,.9);color:#fff;border:none;border-radius:50%;width:20px;height:20px;cursor:pointer;font-size:11px;font-weight:700;display:none;align-items:center;justify-content:center;line-height:1}
+.logo-slot.filled .logo-remove-btn{display:flex}
+.obra-title{font-family:var(--fh);font-weight:800;font-size:11px;color:var(--g700);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.obra-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:6px 16px}
+.of{display:flex;flex-direction:column;gap:1px}
+.of-l{font-size:9px;font-weight:700;color:var(--g700);text-transform:uppercase;letter-spacing:.08em}
+.of-v{font-size:13px;color:var(--ink);font-weight:600;padding:3px 7px;border-radius:5px;min-height:26px}
+.of-v.editable{border:1px solid #e5e7eb;background:#fff;outline:none}
+.of-v.editable:focus{border-color:var(--g500);box-shadow:0 0 0 3px rgba(64,145,108,.1)}
+.of-v.editable::placeholder{color:var(--ink3);font-weight:400;font-style:italic;font-size:12px}
+
+/* TABS NAV */
+.tabs-nav{background:#fff;border-bottom:1px solid #e5e7eb;display:flex;gap:0;position:sticky;top:54px;z-index:150;box-shadow:0 1px 8px rgba(0,0,0,.06)}
+.tab-btn{flex:1;background:transparent;border:none;padding:14px 18px;cursor:pointer;font-family:var(--fh);font-weight:700;font-size:13px;color:var(--ink3);border-bottom:3px solid transparent;transition:all .18s;display:flex;align-items:center;justify-content:center;gap:7px}
+.tab-btn:hover{background:var(--g50);color:var(--g700)}
+.tab-btn.active{color:var(--g800);border-bottom-color:var(--g600);background:var(--g50)}
+
+/* TAB CONTENT */
+.tab-content{display:none;padding:20px 18px}
+.tab-content.active{display:block}
+.c{max-width:1340px;margin:0 auto}
+
+/* SECTION */
+.sw{padding:18px 0 0}
+.sw:first-child{padding-top:0}
+.sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px}
+.st{font-family:var(--fh);font-weight:700;font-size:13px;color:var(--g800);display:flex;align-items:center;gap:7px}
+.st::before{content:'';display:block;width:4px;height:18px;background:var(--g600);border-radius:2px}
+
+/* FORMULA BOX */
+.fbox{background:linear-gradient(135deg,var(--g50),#e8f5e9);border:2px solid var(--g400);border-left:5px solid var(--g700);border-radius:var(--r);padding:14px 20px;margin-bottom:16px}
+.fbox-title{font-family:var(--fh);font-weight:800;font-size:11px;color:var(--g700);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.fbox-eq{font-family:var(--fm);font-size:18px;font-weight:600;color:var(--g800);margin-bottom:8px;text-align:center;padding:6px;background:rgba(27,67,50,.07);border-radius:8px}
+.fbox-vars{font-size:12px;color:var(--ink3);display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.fbox-vars span{background:rgba(27,67,50,.07);padding:2px 8px;border-radius:6px}
+.fbox-vars strong{color:var(--g800)}
+
+/* KPIs */
+.kpi-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin-bottom:22px}
+.kpi{background:var(--card);border-radius:var(--r);padding:16px 14px;box-shadow:var(--shadow);border-left:4px solid var(--g500)}
+.kpi:nth-child(2){border-color:var(--amber)}
+.kpi:nth-child(3){border-color:var(--blue)}
+.kpi:nth-child(4){border-color:var(--orange)}
+.kpi:nth-child(5){border-color:var(--purple)}
+.kpi:nth-child(6){border-color:var(--teal)}
+.kpi-l{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--ink3);margin-bottom:5px}
+.kpi-v{font-family:var(--fh);font-weight:800;font-size:24px;color:var(--ink);line-height:1}
+.kpi-u{font-size:11px;color:var(--ink3);margin-top:2px}
+
+/* PHOTO CAROUSEL */
+.carousel-wrap{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;margin-bottom:22px}
+.carousel{position:relative;width:100%;height:360px;background:#111;overflow:hidden}
+.carousel-slide{position:absolute;inset:0;opacity:0;transition:opacity .7s ease}
+.carousel-slide.active{opacity:1}
+.carousel-slide img{width:100%;height:100%;object-fit:cover;object-position:center}
+
+/* PHOTO UPLOAD GRID */
+.foto-upload{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:18px;margin-bottom:22px}
+.foto-upload-title{font-family:var(--fh);font-weight:700;font-size:13px;color:var(--g800);margin-bottom:4px;display:flex;align-items:center;gap:7px}
+.foto-upload-hint{font-size:12px;color:var(--ink3);margin-bottom:14px}
+.foto-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.foto-slot{aspect-ratio:4/3;border:2px dashed var(--g400);border-radius:8px;cursor:pointer;position:relative;overflow:hidden;background:#fff;transition:all .15s;display:flex;align-items:center;justify-content:center}
+.foto-slot:hover{border-color:var(--g600);background:var(--g50)}
+.foto-slot.filled{border-style:solid;border-color:var(--g600);cursor:default}
+.foto-slot img{width:100%;height:100%;object-fit:cover}
+.foto-slot-empty{display:flex;align-items:center;justify-content:center;flex-direction:column;color:var(--ink3);font-size:11px;gap:4px;text-align:center;padding:8px;font-weight:600}
+.foto-slot-empty .ic{font-size:24px;opacity:.6}
+.foto-remove{position:absolute;top:5px;right:5px;background:rgba(220,38,38,.92);color:#fff;border:none;border-radius:50%;width:22px;height:22px;cursor:pointer;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;line-height:1}
+.foto-slot-num{position:absolute;top:5px;left:5px;background:rgba(0,0,0,.55);color:#fff;padding:2px 7px;border-radius:10px;font-size:10px;font-weight:700}
+@media(max-width:900px){.foto-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:520px){.foto-grid{grid-template-columns:repeat(2,1fr)}}
+
+/* CHARTS */
+.cg-dash{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:22px}
+.cc{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:18px}
+.cc-t{font-family:var(--fh);font-weight:700;font-size:12px;color:var(--g800);margin-bottom:12px}
+.cc canvas{max-height:280px}
+@media(max-width:900px){.cg-dash{grid-template-columns:1fr}}
+
+/* TABLE */
+.tw{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+.ttbar{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--g100);flex-wrap:wrap;gap:8px}
+.ts{padding:7px 12px;border:1px solid #e5e7eb;border-radius:8px;font-family:var(--fb);font-size:13px;width:200px;outline:none}
+.ts:focus{border-color:var(--g500)}
+.tab-act-btns{display:flex;gap:6px;flex-wrap:wrap}
+.tb{padding:7px 11px;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;border:none;display:flex;align-items:center;gap:4px;font-family:var(--fb);transition:all .14s}
+.tb.add{background:var(--g700);color:#fff}.tb.add:hover{background:var(--g600)}
+.tb.del{background:#fee2e2;color:var(--red)}.tb.del:hover{background:#fecaca}
+.tscroll{overflow-x:auto}
+table.rom{width:100%;border-collapse:collapse;font-size:13px;min-width:900px}
+table.rom thead tr{background:var(--g800);color:#fff}
+table.rom th{padding:9px 8px;text-align:left;font-family:var(--fh);font-weight:600;font-size:10px;letter-spacing:.05em;white-space:nowrap;user-select:none}
+table.rom th.th-auto{background:#0d3d35;border-bottom:2px solid var(--teal)}
+table.rom td{padding:6px 8px;border-bottom:1px solid #f3f4f6;vertical-align:middle}
+table.rom tbody tr:nth-child(even){background:#fafafa}
+table.rom tbody tr:hover{background:var(--g50)}
+table.rom td input{width:100%;border:1px solid transparent;background:transparent;font-family:var(--fb);font-size:13px;color:var(--ink2);padding:4px 5px;outline:none;border-radius:4px}
+table.rom td input:focus{background:var(--g50);border-color:var(--g400)}
+table.rom td input[type=number]{text-align:right}
+.td-auto{font-family:var(--fm);font-size:12px;color:var(--teal);font-weight:700;text-align:right;padding:6px 9px;white-space:nowrap;background:rgba(13,61,53,.04)}
+.tdc{text-align:center;width:30px}
+.delbtn{background:none;border:none;cursor:pointer;color:var(--ink3);font-size:14px;padding:4px;border-radius:4px}
+.delbtn:hover{color:var(--red);background:#fee2e2}
+.tfoot{padding:9px 14px;background:var(--g50);border-top:2px solid var(--g200);display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--ink3);flex-wrap:wrap;gap:6px}
+.pill{padding:3px 10px;border-radius:20px;font-weight:700;font-size:12px;color:#fff;background:var(--g700)}
+.pill.teal{background:var(--teal)}
+
+/* COL LEGEND */
+.col-legend{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px;font-size:11px}
+.col-legend span{display:flex;align-items:center;gap:5px;padding:3px 10px;border-radius:6px;font-weight:600}
+.cl-auto{background:rgba(13,61,53,.08);color:var(--teal);border:1px solid rgba(13,61,53,.2)}
+
+/* TOAST */
+#toast{position:fixed;bottom:20px;right:20px;background:var(--g700);color:#fff;padding:11px 17px;border-radius:10px;font-size:13px;font-weight:600;box-shadow:var(--shadow-lg);opacity:0;transform:translateY(10px);transition:all .28s;z-index:999;max-width:300px}
+#toast.show{opacity:1;transform:translateY(0)}
+#toast.er{background:var(--red)}
+
+/* FOOTER */
+.app-footer{background:var(--g900);color:rgba(255,255,255,.4);text-align:center;padding:15px;font-size:11px;margin-top:24px}
+</style>
+</head>
+<body>
+
+<!-- TOPNAV -->
+<nav class="nav">
+  <div class="nav-brand">
+    🌿 ROMANEIO VIMEF
+    <span class="badge badge-c">PREENCHIMENTO</span>
+  </div>
+  <div class="nav-btns">
+    <button class="nb" onclick="salvarLocal()">💾 Salvar</button>
+    <button class="nb g" onclick="exportJSON()">📤 Exportar JSON</button>
+    <button class="nb" onclick="document.getElementById('impFile').click()">📥 Importar JSON</button>
+    <input type="file" id="impFile" accept=".json" style="display:none" onchange="importJSON(this)"/>
+  </div>
+</nav>
+
+<!-- OBRA INFO BAR -->
+<div class="obra-bar">
+  <div class="obra-inner">
+    <div class="logos-col">
+      <div class="logo-slot" id="slot-vimef">
+        <img id="logo-vimef-img" alt="Logo Vimef" style="display:none"/>
+        <div class="logo-ph editable" id="logo-vimef-ph" onclick="document.getElementById('logoVimef').click()">📁 Logo Vimef</div>
+        <button class="logo-remove-btn" onclick="removerLogoVimef()">✕</button>
+        <input type="file" id="logoVimef" accept="image/*" style="display:none" onchange="loadLogo(this,'vimef')"/>
+      </div>
+      <div class="logo-slot" id="slot-outro">
+        <img id="logo-outro-img" alt="Logo Adicional" style="display:none"/>
+        <div class="logo-ph editable" id="logo-outro-ph" onclick="document.getElementById('logoOutro').click()">📁 Outro logo</div>
+        <button class="logo-remove-btn" onclick="removerLogoOutro()">✕</button>
+        <input type="file" id="logoOutro" accept="image/*" style="display:none" onchange="loadLogo(this,'outro')"/>
+      </div>
+    </div>
+    <div>
+      <div class="obra-title">📋 Informações da Obra</div>
+      <div class="obra-grid" id="obra-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- TABS NAV -->
+<div class="tabs-nav">
+  <button class="tab-btn active" data-tab="resumo" onclick="switchTab('resumo')">📊 Visão Geral</button>
+  <button class="tab-btn" data-tab="toras" onclick="switchTab('toras')">🌳 Romaneio de Toras</button>
+  <button class="tab-btn" data-tab="lenha" onclick="switchTab('lenha')">🪵 Lenha</button>
+</div>
+
+<!-- TAB 1: VISÃO GERAL -->
+<div class="tab-content active" id="tab-resumo">
+  <div class="c">
+    <div class="sw">
+      <div class="kpi-g">
+        <div class="kpi"><div class="kpi-l">Vol. Total Toras</div><div class="kpi-v" id="kvt">0,000</div><div class="kpi-u">m³ (Smalian)</div></div>
+        <div class="kpi"><div class="kpi-l">Vol. Total Lenha</div><div class="kpi-v" id="kvl">0,000</div><div class="kpi-u">m³</div></div>
+        <div class="kpi"><div class="kpi-l">Nº de Toras</div><div class="kpi-v" id="knt">0</div><div class="kpi-u">unidades</div></div>
+        <div class="kpi"><div class="kpi-l">Nº de Pilhas Lenha</div><div class="kpi-v" id="knl">0</div><div class="kpi-u">pilhas</div></div>
+        <div class="kpi"><div class="kpi-l">Espécies Únicas</div><div class="kpi-v" id="kes">0</div><div class="kpi-u">táxons (toras)</div></div>
+        <div class="kpi"><div class="kpi-l">Área de Supressão</div><div class="kpi-v" id="kas">—</div><div class="kpi-u">ha</div></div>
+      </div>
+    </div>
+
+    <div class="sw">
+      <div class="foto-upload">
+        <div class="foto-upload-title">📸 Fotos da Obra (até 5 imagens)</div>
+        <div class="foto-upload-hint">Serão exibidas em loop no dashboard público. Formatos aceitos: JPG, PNG. As imagens são redimensionadas automaticamente para otimizar o arquivo final.</div>
+        <div class="foto-grid" id="foto-grid"></div>
+        <input type="file" id="fotoInput" accept="image/*" style="display:none" onchange="uploadFoto(this)"/>
+      </div>
+    </div>
+
+    <div class="sw">
+      <div class="sh"><div class="st">Análise Visual do Romaneio</div></div>
+      <div class="cg-dash">
+        <div class="cc"><div class="cc-t">📊 Volume Smalian por Espécie (m³)</div><canvas id="cE"></canvas></div>
+        <div class="cc"><div class="cc-t">🌳 Contagem por Espécie</div><canvas id="cC"></canvas></div>
+        <div class="cc"><div class="cc-t">📦 Volume por Pátio (m³)</div><canvas id="cP"></canvas></div>
+        <div class="cc"><div class="cc-t">⚖️ Comparativo Toras vs Lenha (m³)</div><canvas id="cTL"></canvas></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 2: TORAS -->
+<div class="tab-content" id="tab-toras">
+  <div class="c">
+    <div class="fbox">
+      <div class="fbox-title">📐 Fórmula de Smalian — coluna <em>Volume</em> calculada automaticamente</div>
+      <div class="fbox-eq">Volume = (π × (Dm₁² + Dm₂²)) ÷ 8 × C</div>
+      <div class="fbox-vars">
+        <span><strong>Dm₁</strong> = Média da Base (D1, D2) em m</span>
+        <span><strong>Dm₂</strong> = Média do Topo (D3, D4) em m</span>
+        <span><strong>C</strong> = Comprimento (m)</span>
+        <span>Resultado em <strong>m³</strong></span>
+      </div>
+    </div>
+    <div class="col-legend">
+      <span class="cl-auto">🤖 Volume (m³) — calculado automaticamente com as médias dos diâmetros lançados</span>
+    </div>
+    <div class="sw">
+      <div class="sh">
+        <div class="st">Tabela de Toras</div>
+        <div class="tab-act-btns">
+          <button class="tb add" onclick="addTora()">➕ Nova Tora</button>
+          <button class="tb del" onclick="delTorasSel()">🗑️ Deletar Selecionadas</button>
+        </div>
+      </div>
+      <div class="tw">
+        <div class="ttbar">
+          <input class="ts" type="text" placeholder="🔍 Buscar plaqueta, espécie..." id="buscaToras" oninput="filtrarToras()"/>
+        </div>
+        <div class="tscroll">
+          <table class="rom">
+            <thead><tr>
+              <th class="tdc"><input type="checkbox" id="saT" onchange="togAllT(this)"/></th>
+              <th>Plaqueta</th>
+              <th>Pilha</th>
+              <th>Pátio</th>
+              <th>Nome Científico</th>
+              <th>Nome Popular</th>
+              <th style="text-align:right">D1 (m)</th>
+              <th style="text-align:right">D2 (m)</th>
+              <th style="text-align:right">D3 (m)</th>
+              <th style="text-align:right">D4 (m)</th>
+              <th style="text-align:right">Comp. (m)</th>
+              <th class="th-auto" style="text-align:right">Volume (m³) 🤖</th>
+              <th>Observação</th>
+              <th></th>
+            </tr></thead>
+            <tbody id="tbodyT"></tbody>
+          </table>
+        </div>
+        <div class="tfoot">
+          <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+            <span>Registros: <strong id="fcT">0</strong></span>
+            <span class="pill teal">∑ Volume: <span id="fvT">0,000 m³</span></span>
+            <span class="pill">∑ Comp.: <span id="fmT">0,0 m</span></span>
+          </div>
+          <span style="font-size:11px">Auto-save: <span id="ft">—</span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 3: LENHA -->
+<div class="tab-content" id="tab-lenha">
+  <div class="c">
+    <div class="fbox">
+      <div class="fbox-title">📐 Cálculo de Volume de Lenha — colunas calculadas automaticamente</div>
+      <div class="fbox-eq">Volume (st) = Média(Larguras) × Média(Alturas) × Comprimento &nbsp;·&nbsp; Volume (m³) = Volume (st) × 0,725</div>
+      <div class="fbox-vars">
+        <span><strong>Larguras, Alturas, Comprimento</strong> = Dimensões da pilha (m)</span>
+        <span><strong>0,725</strong> = Fator de conversão st → m³ (72,5%)</span>
+      </div>
+    </div>
+    <div class="col-legend">
+      <span class="cl-auto">🤖 Volume (st) e Volume (m³) — calculados automaticamente pelas médias das medidas informadas</span>
+    </div>
+    <div class="sw">
+      <div class="sh">
+        <div class="st">Tabela de Lenha</div>
+        <div class="tab-act-btns">
+          <button class="tb add" onclick="addLenha()">➕ Nova Pilha</button>
+          <button class="tb del" onclick="delLenhaSel()">🗑️ Deletar Selecionadas</button>
+        </div>
+      </div>
+      <div class="tw">
+        <div class="ttbar">
+          <input class="ts" type="text" placeholder="🔍 Buscar pilha..." id="buscaLenha" oninput="filtrarLenha()"/>
+        </div>
+        <div class="tscroll">
+          <table class="rom">
+            <thead><tr>
+              <th class="tdc"><input type="checkbox" id="saL" onchange="togAllL(this)"/></th>
+              <th>Pilha</th>
+              <th style="text-align:right">Larg.1 (m)</th>
+              <th style="text-align:right">Larg.2 (m)</th>
+              <th style="text-align:right">Alt.1 (m)</th>
+              <th style="text-align:right">Alt.2 (m)</th>
+              <th style="text-align:right">Alt.3 (m)</th>
+              <th style="text-align:right">Comp. (m)</th>
+              <th class="th-auto" style="text-align:right">Volume (st) 🤖</th>
+              <th class="th-auto" style="text-align:right">Volume (m³) 🤖</th>
+              <th></th>
+            </tr></thead>
+            <tbody id="tbodyL"></tbody>
+          </table>
+        </div>
+        <div class="tfoot">
+          <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+            <span>Pilhas: <strong id="fcL">0</strong></span>
+            <span class="pill teal">∑ Volume(st): <span id="fvLst">0,000 st</span></span>
+            <span class="pill teal">∑ Volume(m³): <span id="fvLm3">0,000 m³</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<footer class="app-footer">🌿 Romaneio Digital Vimef · Versão de preenchimento (campo)</footer>
+
+<script>
+"use strict";
+
+const CAMPOS_OBRA = [
+  {k:'obra',          l:'Obra'},
+  {k:'areaLote',      l:'Área / Lote'},
+  {k:'municipio',     l:'Município'},
+  {k:'tipologia',     l:'Tipologia Florestal'},
+  {k:'cliente',       l:'Cliente'},
+  {k:'areaSupressao', l:'Área de Supressão (ha)'},
+  {k:'numPatios',     l:'Número de Pátios'},
+  {k:'cartaData',     l:'Carta de Supressão / Data Emissão'},
+  {k:'data',          l:'Data'},
+];
+const CORES = ['#2d6a4f','#40916c','#52b788','#74c69d','#95d5b2','#1b4332','#f59e0b','#3b82f6','#8b5cf6','#ef4444','#06b6d4','#84cc16'];
+const FATOR_LENHA = 0.725;
+
+// Cálculo Smalian com até 4 diâmetros (tolerante a vazios)
+function smalian(d1, d2, d3, d4, l) {
+  const D1=parseFloat(d1)||0, D2=parseFloat(d2)||0;
+  const D3=parseFloat(d3)||0, D4=parseFloat(d4)||0;
+  const L=parseFloat(l)||0;
+
+  let dm1=0, n1=0;
+  if(D1>0){ dm1+=D1; n1++; }
+  if(D2>0){ dm1+=D2; n1++; }
+  dm1 = n1>0 ? dm1/n1 : 0;
+
+  let dm2=0, n2=0;
+  if(D3>0){ dm2+=D3; n2++; }
+  if(D4>0){ dm2+=D4; n2++; }
+  dm2 = n2>0 ? dm2/n2 : 0;
+
+  if (dm1<=0 || dm2<=0 || L<=0) return 0;
+  
+  // A mágica matemática de simplificação provada acima
+  return (Math.PI * (dm1*dm1 + dm2*dm2) / 8) * L;
+}
+
+// Cálculo Lenha com médias (tolerante a vazios)
+function calcLenhaSt(h1, h2, h3, w1, w2, comp) {
+  const H1=parseFloat(h1)||0, H2=parseFloat(h2)||0, H3=parseFloat(h3)||0;
+  const W1=parseFloat(w1)||0, W2=parseFloat(w2)||0;
+  const C=parseFloat(comp)||0;
+
+  let alt=0, na=0;
+  if(H1>0){ alt+=H1; na++; }
+  if(H2>0){ alt+=H2; na++; }
+  if(H3>0){ alt+=H3; na++; }
+  alt = na>0 ? alt/na : 0;
+
+  let larg=0, nw=0;
+  if(W1>0){ larg+=W1; nw++; }
+  if(W2>0){ larg+=W2; nw++; }
+  larg = nw>0 ? larg/nw : 0;
+
+  if(alt<=0 || larg<=0 || C<=0) return 0;
+  return alt * larg * C;
+}
+function calcLenhaM3(st) { return st * FATOR_LENHA; }
+
+function esc(s) {
+  if (!s) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function toast(msg, er) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = er ? 'show er' : 'show';
+  clearTimeout(t._t);
+  t._t = setTimeout(() => t.className = '', 3500);
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.toggle('active', c.id === 'tab-'+name));
+  if (name === 'resumo') setTimeout(() => updCharts(), 50);
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function dst(g) { if (g) { try { g.destroy(); } catch(e){} } return null; }
+
+function downscaleImage(dataUrl, maxDim, quality) {
+  return new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => {
+      let w = img.width, h = img.height;
+      if (w > maxDim || h > maxDim) {
+        const ratio = Math.min(maxDim/w, maxDim/h);
+        w = Math.round(w * ratio); h = Math.round(h * ratio);
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      resolve(canvas.toDataURL('image/jpeg', quality || 0.85));
+    };
+    img.onerror = () => resolve(dataUrl);
+    img.src = dataUrl;
+  });
+}
+
+// ════ STATE ════════════════════════════════════════════════════════════
+let toras=[], lenha=[], cab={}, idT=1, idL=1;
+let fotos=[];
+let logoVimef='', logoOutro='';
+let gE=null, gC=null, gP=null, gTL=null;
+
+// ════ INIT ═════════════════════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded',()=>{
+  renderObraGrid();
+  carregarLocal();
+  renderTorasTab(); renderLenhaTab();
+  renderFotoGrid();
+  updKPI(); updCharts();
+});
+setInterval(()=>autoSave(true), 30000);
+window.addEventListener('beforeunload',()=>autoSave(true));
+
+// ════ OBRA HEADER ══════════════════════════════════════════════════════
+function renderObraGrid(){
+  const g=document.getElementById('obra-grid'); g.innerHTML='';
+  CAMPOS_OBRA.forEach(c=>{
+    const d=document.createElement('div'); d.className='of';
+    d.innerHTML='<div class="of-l">'+c.l+'</div><input class="of-v editable" type="text" placeholder="'+c.l+'" data-k="'+c.k+'" value="'+esc(cab[c.k]||'')+'" onchange="cab[this.dataset.k]=this.value;updKPI();autoSave(true)"/>';
+    g.appendChild(d);
+  });
+}
+
+function loadLogo(inp, tipo){
+  const f=inp.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=async e=>{
+    const scaled=await downscaleImage(e.target.result, 400, 0.9);
+    if(tipo==='vimef'){
+      logoVimef=scaled;
+      const i=document.getElementById('logo-vimef-img'); i.src=scaled; i.style.display='block';
+      document.getElementById('logo-vimef-ph').style.display='none';
+      document.getElementById('slot-vimef').classList.add('filled');
+      localStorage.setItem('vimef_logo',scaled);
+    } else {
+      logoOutro=scaled;
+      const i=document.getElementById('logo-outro-img'); i.src=scaled; i.style.display='block';
+      document.getElementById('logo-outro-ph').style.display='none';
+      document.getElementById('slot-outro').classList.add('filled');
+      localStorage.setItem('outro_logo',scaled);
+    }
+    autoSave(true);
+  };
+  r.readAsDataURL(f);
+  inp.value='';
+}
+function removerLogoVimef(){
+  logoVimef='';
+  document.getElementById('logo-vimef-img').style.display='none';
+  document.getElementById('logo-vimef-img').src='';
+  document.getElementById('logo-vimef-ph').style.display='flex';
+  document.getElementById('slot-vimef').classList.remove('filled');
+  localStorage.removeItem('vimef_logo');
+  autoSave(true);
+}
+function removerLogoOutro(){
+  logoOutro='';
+  document.getElementById('logo-outro-img').style.display='none';
+  document.getElementById('logo-outro-img').src='';
+  document.getElementById('logo-outro-ph').style.display='flex';
+  document.getElementById('slot-outro').classList.remove('filled');
+  localStorage.removeItem('outro_logo');
+  autoSave(true);
+}
+
+// ════ FOTOS ════════════════════════════════════════════════════════════
+function renderFotoGrid(){
+  const g=document.getElementById('foto-grid'); g.innerHTML='';
+  for(let i=0;i<5;i++){
+    const slot=document.createElement('div');
+    if(fotos[i]){
+      slot.className='foto-slot filled';
+      slot.innerHTML='<img src="'+fotos[i]+'" alt="Foto '+(i+1)+'"/>'+
+        '<div class="foto-slot-num">'+(i+1)+'</div>'+
+        '<button class="foto-remove" onclick="removerFoto('+i+')">✕</button>';
+    } else {
+      slot.className='foto-slot';
+      const nextIdx=i;
+      slot.innerHTML='<div class="foto-slot-empty"><div class="ic">📷</div><div>Foto '+(i+1)+'</div><div style="font-size:9px;opacity:.7">clique para enviar</div></div>';
+      slot.onclick=()=>{ document.getElementById('fotoInput').dataset.slot=nextIdx; document.getElementById('fotoInput').click(); };
+    }
+    g.appendChild(slot);
+  }
+}
+function uploadFoto(inp){
+  const f=inp.files[0]; if(!f) return;
+  const slot=parseInt(inp.dataset.slot||'0');
+  const r=new FileReader();
+  r.onload=async e=>{
+    const scaled=await downscaleImage(e.target.result, 1600, 0.82);
+    fotos[slot]=scaled;
+    renderFotoGrid();
+    autoSave(true);
+    toast('📷 Foto '+(slot+1)+' adicionada!');
+  };
+  r.readAsDataURL(f);
+  inp.value='';
+}
+function removerFoto(i){
+  if(!confirm('Remover a foto '+(i+1)+'?')) return;
+  fotos[i]=null;
+  fotos=fotos.filter(x=>x);
+  renderFotoGrid();
+  autoSave(true);
+}
+
+// ════ TORAS ════════════════════════════════════════════════════════════
+function novaTora(){ return {id:idT++, plaqueta:'', pilha:'', patio:'', nomeCientifico:'', nomePopular:'', d1:'', d2:'', d3:'', d4:'', comprimento:'', volume:0, obs:''}; }
+function addTora(l){ toras.push(l||novaTora()); renderTorasTab(); updKPI(); updCharts(); setTimeout(()=>{const b=document.getElementById('tbodyT'); if(b.lastElementChild) b.lastElementChild.scrollIntoView({behavior:'smooth',block:'nearest'});},50);}
+function delTora(id){ toras=toras.filter(d=>d.id!==id); renderTorasTab(); updKPI(); updCharts(); }
+function delTorasSel(){const ch=[...document.querySelectorAll('.rct:checked')];if(!ch.length){toast('Nenhuma selecionada.',true);return;}const ids=ch.map(c=>+c.dataset.id);toras=toras.filter(d=>!ids.includes(d.id));renderTorasTab();updKPI();updCharts();toast(ids.length+' tora(s) excluída(s).');}
+function togAllT(cb){document.querySelectorAll('.rct').forEach(c=>c.checked=cb.checked);}
+
+function updTora(id,campo,valor){
+  const l=toras.find(d=>d.id===id); if(!l) return;
+  l[campo]=valor;
+  if(['d1','d2','d3','d4','comprimento'].includes(campo)){
+    l.volume=smalian(l.d1,l.d2,l.d3,l.d4,l.comprimento);
+    const cel=document.querySelector('[data-vt="'+id+'"]');
+    if(cel) cel.textContent=l.volume>0?l.volume.toFixed(4):'—';
+  }
+  updKPI(); updCharts(); rodapeToras(); autoSave(true);
+}
+
+function renderTorasTab(fl){
+  const b=document.getElementById('tbodyT');
+  const lista=fl?toras.filter(d=>(d.plaqueta||'').toLowerCase().includes(fl)||(d.nomeCientifico||'').toLowerCase().includes(fl)||(d.nomePopular||'').toLowerCase().includes(fl)||(d.pilha||'').toLowerCase().includes(fl)||(d.patio||'').toLowerCase().includes(fl)):toras;
+  b.innerHTML='';
+  lista.forEach(l=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=
+      '<td class="tdc"><input type="checkbox" class="rct" data-id="'+l.id+'"/></td>'+
+      '<td><input type="text" value="'+esc(l.plaqueta)+'" placeholder="001" onchange="updTora('+l.id+',\'plaqueta\',this.value)" style="min-width:55px"/></td>'+
+      '<td><input type="text" value="'+esc(l.pilha)+'" placeholder="P-01" onchange="updTora('+l.id+',\'pilha\',this.value)" style="min-width:55px"/></td>'+
+      '<td><input type="text" value="'+esc(l.patio)+'" placeholder="Pátio 01" onchange="updTora('+l.id+',\'patio\',this.value)" style="min-width:65px"/></td>'+
+      '<td><input type="text" value="'+esc(l.nomeCientifico)+'" placeholder="Handroanthus sp." onchange="updTora('+l.id+',\'nomeCientifico\',this.value)" style="min-width:120px;font-style:italic"/></td>'+
+      '<td><input type="text" value="'+esc(l.nomePopular)+'" placeholder="Ipê Amarelo" onchange="updTora('+l.id+',\'nomePopular\',this.value)" style="min-width:100px"/></td>'+
+      '<td><input type="number" value="'+(l.d1||'')+'" step="0.01" min="0" oninput="updTora('+l.id+',\'d1\',this.value)" style="min-width:55px"/></td>'+
+      '<td><input type="number" value="'+(l.d2||'')+'" step="0.01" min="0" oninput="updTora('+l.id+',\'d2\',this.value)" style="min-width:55px"/></td>'+
+      '<td><input type="number" value="'+(l.d3||'')+'" step="0.01" min="0" oninput="updTora('+l.id+',\'d3\',this.value)" style="min-width:55px"/></td>'+
+      '<td><input type="number" value="'+(l.d4||'')+'" step="0.01" min="0" oninput="updTora('+l.id+',\'d4\',this.value)" style="min-width:55px"/></td>'+
+      '<td><input type="number" value="'+(l.comprimento||'')+'" step="0.01" min="0" oninput="updTora('+l.id+',\'comprimento\',this.value)" style="min-width:60px"/></td>'+
+      '<td class="td-auto" data-vt="'+l.id+'">'+(l.volume>0?l.volume.toFixed(4):'—')+'</td>'+
+      '<td><input type="text" value="'+esc(l.obs)+'" placeholder="—" onchange="updTora('+l.id+',\'obs\',this.value)" style="min-width:90px"/></td>'+
+      '<td><button class="delbtn" onclick="delTora('+l.id+')">✕</button></td>';
+    b.appendChild(tr);
+  });
+  rodapeToras();
+}
+
+function rodapeToras(){
+  const vol=toras.reduce((s,d)=>s+(parseFloat(d.volume)||0),0);
+  const comp=toras.reduce((s,d)=>s+(parseFloat(d.comprimento)||0),0);
+  document.getElementById('fcT').textContent=toras.length;
+  document.getElementById('fvT').textContent=vol.toFixed(4)+' m³';
+  document.getElementById('fmT').textContent=comp.toFixed(1)+' m';
+}
+function filtrarToras(){renderTorasTab(document.getElementById('buscaToras').value.toLowerCase().trim()||null);}
+
+// ════ LENHA ════════════════════════════════════════════════════════════
+function novaLenha(){ return {id:idL++, pilha:'', w1:'', w2:'', h1:'', h2:'', h3:'', comprimento:'', volumeSt:0, volumeM3:0}; }
+function addLenha(l){ lenha.push(l||novaLenha()); renderLenhaTab(); updKPI(); updCharts(); setTimeout(()=>{const b=document.getElementById('tbodyL'); if(b.lastElementChild) b.lastElementChild.scrollIntoView({behavior:'smooth',block:'nearest'});},50);}
+function delLenha(id){ lenha=lenha.filter(d=>d.id!==id); renderLenhaTab(); updKPI(); updCharts(); }
+function delLenhaSel(){const ch=[...document.querySelectorAll('.rcl:checked')];if(!ch.length){toast('Nenhuma selecionada.',true);return;}const ids=ch.map(c=>+c.dataset.id);lenha=lenha.filter(d=>!ids.includes(d.id));renderLenhaTab();updKPI();updCharts();toast(ids.length+' pilha(s) excluída(s).');}
+function togAllL(cb){document.querySelectorAll('.rcl').forEach(c=>c.checked=cb.checked);}
+
+function updLenha(id,campo,valor){
+  const l=lenha.find(d=>d.id===id); if(!l) return;
+  l[campo]=valor;
+  if(['w1','w2','h1','h2','h3','comprimento'].includes(campo)){
+    l.volumeSt=calcLenhaSt(l.h1,l.h2,l.h3,l.w1,l.w2,l.comprimento);
+    l.volumeM3=calcLenhaM3(l.volumeSt);
+    const cSt=document.querySelector('[data-vlst="'+id+'"]');
+    const cM3=document.querySelector('[data-vlm3="'+id+'"]');
+    if(cSt) cSt.textContent=l.volumeSt>0?l.volumeSt.toFixed(4):'—';
+    if(cM3) cM3.textContent=l.volumeM3>0?l.volumeM3.toFixed(4):'—';
+  }
+  updKPI(); updCharts(); rodapeLenha(); autoSave(true);
+}
+
+function renderLenhaTab(fl){
+  const b=document.getElementById('tbodyL');
+  const lista=fl?lenha.filter(d=>(d.pilha||'').toLowerCase().includes(fl)):lenha;
+  b.innerHTML='';
+  lista.forEach(l=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=
+      '<td class="tdc"><input type="checkbox" class="rcl" data-id="'+l.id+'"/></td>'+
+      '<td><input type="text" value="'+esc(l.pilha)+'" placeholder="P-01" onchange="updLenha('+l.id+',\'pilha\',this.value)" style="min-width:60px"/></td>'+
+      '<td><input type="number" value="'+(l.w1||'')+'" step="0.01" min="0" oninput="updLenha('+l.id+',\'w1\',this.value)" style="min-width:55px"/></td>'+
+      '<td><input type="number" value="'+(l.w2||'')+'" step="0.01" min="0" oninput="updLenha('+l.id+',\'w2\',this.value)" style="min-width:55px"/></td>'+
+      '<td><input type="number" value="'+(l.h1||'')+'" step="0.01" min="0" oninput="updLenha('+l.id+',\'h1\',this.value)" style="min-width:55px"/></td>'+
+      '<td><input type="number" value="'+(l.h2||'')+'" step="0.01" min="0" oninput="updLenha('+l.id+',\'h2\',this.value)" style="min-width:55px"/></td>'+
+      '<td><input type="number" value="'+(l.h3||'')+'" step="0.01" min="0" oninput="updLenha('+l.id+',\'h3\',this.value)" style="min-width:55px"/></td>'+
+      '<td><input type="number" value="'+(l.comprimento||'')+'" step="0.01" min="0" oninput="updLenha('+l.id+',\'comprimento\',this.value)" style="min-width:60px"/></td>'+
+      '<td class="td-auto" data-vlst="'+l.id+'">'+(l.volumeSt>0?l.volumeSt.toFixed(4):'—')+'</td>'+
+      '<td class="td-auto" data-vlm3="'+l.id+'">'+(l.volumeM3>0?l.volumeM3.toFixed(4):'—')+'</td>'+
+      '<td><button class="delbtn" onclick="delLenha('+l.id+')">✕</button></td>';
+    b.appendChild(tr);
+  });
+  rodapeLenha();
+}
+
+function rodapeLenha(){
+  const vSt=lenha.reduce((s,d)=>s+(parseFloat(d.volumeSt)||0),0);
+  const vM3=lenha.reduce((s,d)=>s+(parseFloat(d.volumeM3)||0),0);
+  document.getElementById('fcL').textContent=lenha.length;
+  document.getElementById('fvLst').textContent=vSt.toFixed(4)+' st';
+  document.getElementById('fvLm3').textContent=vM3.toFixed(4)+' m³';
+}
+function filtrarLenha(){renderLenhaTab(document.getElementById('buscaLenha').value.toLowerCase().trim()||null);}
+
+// ════ KPIs e GRÁFICOS ═════════════════════════════════════════════════
+function updKPI(){
+  const volT=toras.reduce((s,d)=>s+(parseFloat(d.volume)||0),0);
+  const volL=lenha.reduce((s,d)=>s+(parseFloat(d.volumeM3)||0),0);
+  const esp=new Set(toras.map(d=>(d.nomePopular||'').trim()).filter(Boolean));
+  document.getElementById('kvt').textContent=volT.toFixed(3);
+  document.getElementById('kvl').textContent=volL.toFixed(3);
+  document.getElementById('knt').textContent=toras.length;
+  document.getElementById('knl').textContent=lenha.length;
+  document.getElementById('kes').textContent=esp.size;
+  document.getElementById('kas').textContent=cab.areaSupressao||'—';
+}
+
+function updCharts(){
+  if(!toras.length && !lenha.length) return;
+
+  const ve={}; toras.forEach(d=>{const k=(d.nomePopular||'Indefinido').trim(); ve[k]=(ve[k]||0)+(parseFloat(d.volume)||0);});
+  const el=Object.keys(ve).sort((a,b)=>ve[b]-ve[a]).slice(0,15);
+  if(el.length){
+    gE=dst(gE); gE=new Chart(document.getElementById('cE'),{type:'bar',data:{labels:el,datasets:[{label:'m³',data:el.map(k=>+ve[k].toFixed(4)),backgroundColor:CORES.slice(0,el.length),borderRadius:5}]},options:{indexAxis:'y',responsive:true,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+c.parsed.x.toFixed(4)+' m³'}}},scales:{x:{grid:{color:'#f3f4f6'}},y:{grid:{display:false},ticks:{font:{size:10}}}}}});
+  }
+
+  const ce={}; toras.forEach(d=>{const k=(d.nomePopular||'Indefinido').trim(); ce[k]=(ce[k]||0)+1;});
+  const cl=Object.keys(ce).sort((a,b)=>ce[b]-ce[a]).slice(0,10);
+  if(cl.length){
+    gC=dst(gC); gC=new Chart(document.getElementById('cC'),{type:'doughnut',data:{labels:cl,datasets:[{data:cl.map(k=>ce[k]),backgroundColor:CORES.slice(0,cl.length),borderWidth:2,borderColor:'#fff'}]},options:{responsive:true,plugins:{legend:{position:'right',labels:{font:{size:11},boxWidth:12}}}}});
+  }
+
+  const vp={}; toras.forEach(d=>{const k=(d.patio||'').trim()||'Sem Pátio'; vp[k]=(vp[k]||0)+(parseFloat(d.volume)||0);});
+  if(Object.keys(vp).length){
+    gP=dst(gP); gP=new Chart(document.getElementById('cP'),{type:'bar',data:{labels:Object.keys(vp),datasets:[{label:'m³',data:Object.values(vp).map(v=>+v.toFixed(4)),backgroundColor:'#1b4332',borderRadius:5}]},options:{responsive:true,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+c.parsed.y.toFixed(4)+' m³'}}},scales:{y:{grid:{color:'#f3f4f6'}},x:{grid:{display:false}}}}});
+  }
+
+  const volT=toras.reduce((s,d)=>s+(parseFloat(d.volume)||0),0);
+  const volL=lenha.reduce((s,d)=>s+(parseFloat(d.volumeM3)||0),0);
+  gTL=dst(gTL); gTL=new Chart(document.getElementById('cTL'),{type:'bar',data:{labels:['Toras (Smalian)','Lenha (empilhada)'],datasets:[{label:'m³',data:[+volT.toFixed(3),+volL.toFixed(3)],backgroundColor:['#2d6a4f','#ea7c1e'],borderRadius:6,barThickness:70}]},options:{responsive:true,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+c.parsed.y.toFixed(3)+' m³'}}},scales:{y:{grid:{color:'#f3f4f6'},title:{display:true,text:'m³',font:{size:11}}},x:{grid:{display:false}}}}});
+}
+
+// ════ PERSISTÊNCIA ═════════════════════════════════════════════════════
+function autoSave(silent){
+  try{
+    const cabAtual={}; document.querySelectorAll('.of-v.editable[data-k]').forEach(el=>cabAtual[el.dataset.k]=el.value);
+    localStorage.setItem('vimef_v6',JSON.stringify({toras,lenha,cab:cabAtual,idT,idL,fotos,ts:Date.now()}));
+    document.getElementById('ft').textContent=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+    if(!silent) toast('💾 Salvo!');
+  }catch(e){console.warn('autoSave error:',e);}
+}
+function salvarLocal(){autoSave(false);toast('💾 Dados salvos localmente!');}
+
+function migrarLenhaAntiga(d){
+  if(d.altura !== undefined){ d.h1 = d.altura; delete d.altura; }
+  if(d.largura !== undefined){ d.w1 = d.largura; delete d.largura; }
+  return d;
+}
+
+function carregarLocal(){
+  try{
+    const raw=localStorage.getItem('vimef_v6') || localStorage.getItem('vimef_v5');
+    if(raw){
+      const s=JSON.parse(raw);
+      toras=(s.toras||[]).map(d=>{d.volume=smalian(d.d1,d.d2,d.d3,d.d4,d.comprimento); return d;});
+      lenha=(s.lenha||[]).map(d=>{
+        d=migrarLenhaAntiga(d);
+        d.volumeSt=calcLenhaSt(d.h1,d.h2,d.h3,d.w1,d.w2,d.comprimento);
+        d.volumeM3=calcLenhaM3(d.volumeSt);
+        return d;
+      });
+      idT=s.idT||(toras.length+1); idL=s.idL||(lenha.length+1);
+      fotos=(s.fotos||[]).filter(x=>x);
+      if(s.cab){
+        Object.assign(cab,s.cab);
+        if(cab.empreendedor && !cab.cliente){cab.cliente=cab.empreendedor;}
+        delete cab.empreendedor; delete cab.construtora; delete cab.origem; delete cab.app; delete cab.naoApp;
+        if(cab.patio && !cab.numPatios){cab.numPatios=cab.patio;}
+        delete cab.patio;
+        renderObraGrid();
+      }
+    }
+    const lv=localStorage.getItem('vimef_logo');
+    const lo=localStorage.getItem('outro_logo');
+    if(lv){
+      logoVimef=lv;
+      const i=document.getElementById('logo-vimef-img'); i.src=lv; i.style.display='block';
+      document.getElementById('logo-vimef-ph').style.display='none';
+      document.getElementById('slot-vimef').classList.add('filled');
+    }
+    if(lo){
+      logoOutro=lo;
+      const i=document.getElementById('logo-outro-img'); i.src=lo; i.style.display='block';
+      document.getElementById('logo-outro-ph').style.display='none';
+      document.getElementById('slot-outro').classList.add('filled');
+    }
+    if(!toras.length && !lenha.length) carregarExemplo();
+  }catch(e){console.warn('carregarLocal error:',e); carregarExemplo();}
+}
+
+function carregarExemplo(){
+  [{plaqueta:'001',pilha:'P-01',patio:'Pátio 01',nomeCientifico:'Handroanthus serratifolius',nomePopular:'Ipê Amarelo',d1:0.42,d2:0.40,d3:0.38,d4:0.36,comprimento:6.5},
+   {plaqueta:'002',pilha:'P-01',patio:'Pátio 01',nomeCientifico:'Hymenolobium petraeum',nomePopular:'Angelim Pedra',d1:0.65,d2:0.62,d3:0.60,d4:0.58,comprimento:8.0},
+   {plaqueta:'003',pilha:'P-02',patio:'Pátio 02',nomeCientifico:'Manilkara huberi',nomePopular:'Maçaranduba',d1:0.55,d2:0.54,d3:0.50,d4:0.49,comprimento:7.2},
+  ].forEach(ex=>{const l=novaTora(); Object.assign(l,ex); l.volume=smalian(l.d1,l.d2,l.d3,l.d4,l.comprimento); toras.push(l);});
+  [{pilha:'L-01',h1:1.5,h2:1.6,h3:1.4,w1:2.0,w2:2.1,comprimento:4.0},
+   {pilha:'L-02',h1:1.8,h2:1.8,h3:1.9,w1:2.5,w2:2.4,comprimento:5.0},
+  ].forEach(ex=>{const l=novaLenha(); Object.assign(l,ex); l.volumeSt=calcLenhaSt(l.h1,l.h2,l.h3,l.w1,l.w2,l.comprimento); l.volumeM3=calcLenhaM3(l.volumeSt); lenha.push(l);});
+}
+
+// ════ EXPORTAR / IMPORTAR ══════════════════════════════════════════════
+function exportJSON(){
+  const cabAtual={}; document.querySelectorAll('.of-v.editable[data-k]').forEach(el=>cabAtual[el.dataset.k]=el.value);
+  const payload={
+    versao:'vimef-v6', geradoEm:new Date().toISOString(),
+    cabecalho: cabAtual,
+    logos: { vimef: logoVimef||null, outro: logoOutro||null },
+    fotos: fotos.filter(x=>x),
+    toras: toras.map(d=>({...d})),
+    lenha: lenha.map(d=>({...d})),
+  };
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='romaneio_vimef_'+(cabAtual.obra||'campo').replace(/\s+/g,'_')+'_'+new Date().toISOString().slice(0,10)+'.json';
+  a.click(); URL.revokeObjectURL(a.href);
+  toast('📤 JSON exportado!');
+}
+
+function importJSON(inp){
+  const f=inp.files[0]; if(!f) return;
+  if(!confirm('Importar este arquivo irá SUBSTITUIR todos os dados atuais. Continuar?')) { inp.value=''; return; }
+  const r=new FileReader();
+  r.onload=e=>{
+    try{
+      const p=JSON.parse(e.target.result);
+      cab=p.cabecalho||{};
+      if(cab.empreendedor && !cab.cliente){cab.cliente=cab.empreendedor;}
+      delete cab.empreendedor; delete cab.construtora; delete cab.origem; delete cab.app; delete cab.naoApp;
+      if(cab.patio && !cab.numPatios){cab.numPatios=cab.patio;}
+      delete cab.patio;
+      toras=(p.toras||[]).map(d=>{d.volume=smalian(d.d1,d.d2,d.d3,d.d4,d.comprimento); return d;});
+      lenha=(p.lenha||[]).map(d=>{
+        d=migrarLenhaAntiga(d);
+        d.volumeSt=calcLenhaSt(d.h1,d.h2,d.h3,d.w1,d.w2,d.comprimento);
+        d.volumeM3=calcLenhaM3(d.volumeSt);
+        return d;
+      });
+      idT=toras.length+1; idL=lenha.length+1;
+      fotos=(p.fotos||[]).filter(x=>x);
+      if(p.logos){
+        if(p.logos.vimef){logoVimef=p.logos.vimef; localStorage.setItem('vimef_logo',logoVimef); const i=document.getElementById('logo-vimef-img'); i.src=logoVimef; i.style.display='block'; document.getElementById('logo-vimef-ph').style.display='none'; document.getElementById('slot-vimef').classList.add('filled');}
+        if(p.logos.outro){logoOutro=p.logos.outro; localStorage.setItem('outro_logo',logoOutro); const i=document.getElementById('logo-outro-img'); i.src=logoOutro; i.style.display='block'; document.getElementById('logo-outro-ph').style.display='none'; document.getElementById('slot-outro').classList.add('filled');}
+      } else if(p.logoBase64){
+        logoVimef=p.logoBase64; localStorage.setItem('vimef_logo',logoVimef);
+        const i=document.getElementById('logo-vimef-img'); i.src=logoVimef; i.style.display='block'; document.getElementById('logo-vimef-ph').style.display='none'; document.getElementById('slot-vimef').classList.add('filled');
+      }
+      renderObraGrid(); renderTorasTab(); renderLenhaTab(); renderFotoGrid(); updKPI(); updCharts(); autoSave(true);
+      toast('✅ Dados importados com sucesso!');
+    }catch(err){console.warn(err); toast('❌ Erro ao importar JSON.',true);}
+  };
+  r.readAsText(f); inp.value='';
+}
+</script>
+</body>
+</html>
