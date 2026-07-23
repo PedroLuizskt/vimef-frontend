@@ -51,21 +51,6 @@ O desafio central superado foi a modelagem de um algoritmo em JavaScript capaz d
 | **Portabilidade JSON** | Todo o estado da obra (cabecalhos, arrays de dados e fotos) é serializado num único artefato `.json` de fácil tráfego (e-mail, WhatsApp). |
 | **Integração Deploy** | A interface de consulta é preparada para receber injeção direta de dados, ideal para deploys estáticos no GitHub Pages ou provedores similares. |
 
-## Arquitetura do Projeto
-
-```text
-romaneio-digital-vimef/
-├── docs/                 # Diretório de build/deploy (GitHub Pages)
-│   └── index.html        # Módulo de Consulta Pública (Visualização)
-├── src/
-│   ├── preenchimento.html # Módulo de Campo (Coleta e exportação JSON)
-│   └── consulta.html      # Template base do módulo de consulta
-├── examples/
-│   └── romaneio_exemplo_2026.json # Payload gerado pelo sistema
-└── README.md
-
-```
-
 ## Regras de Negócio e Matemática
 
 O coração do sistema é o motor de cálculo que opera nos *inputs* em tempo real. Foram implementadas fórmulas rigorosas para dois tipos de produto florestal:
