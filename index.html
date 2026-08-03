@@ -475,7 +475,7 @@ function prevSlide() { goToSlide(_carousel.idx - 1); }
 let DADOS = 
 {
   "versao": "vimef-v6",
-  "geradoEm": "2026-07-22T19:14:31.245Z",
+  "geradoEm": "2026-08-03T11:55:34.277Z",
   "cabecalho": {
     "obra": "RMT - PHC Cafesoca",
     "areaLote": "Bioma Amazônico",
@@ -2872,7 +2872,7 @@ let DADOS =
     {
       "id": 170,
       "plaqueta": "2572",
-      "pilha": "92",
+      "pilha": "02",
       "patio": "01",
       "nomeCientifico": "Simarouba amara Aubl.",
       "nomePopular": "Marupá",
@@ -4370,21 +4370,6 @@ let DADOS =
       "obs": ""
     },
     {
-      "id": 270,
-      "plaqueta": "2672",
-      "pilha": "02",
-      "patio": "01",
-      "nomeCientifico": "",
-      "nomePopular": "",
-      "d1": "",
-      "d2": "",
-      "d3": "",
-      "d4": "",
-      "comprimento": "",
-      "volume": 0,
-      "obs": "Cancelada"
-    },
-    {
       "id": 271,
       "plaqueta": "2673",
       "pilha": "02",
@@ -4809,8 +4794,8 @@ let DADOS =
       "plaqueta": "2701",
       "pilha": "02",
       "patio": "01",
-      "nomeCientifico": "Didymopanax morototoni (Aubl.) Decne. & Planch",
-      "nomePopular": "Morototó",
+      "nomeCientifico": "Vochysia guianensis",
+      "nomePopular": "Quaruba",
       "d1": "0.67",
       "d2": "0.76",
       "d3": "0.55",
@@ -6560,21 +6545,6 @@ let DADOS =
       "obs": ""
     },
     {
-      "id": 435,
-      "plaqueta": "2282",
-      "pilha": "01",
-      "patio": "04 - Britador",
-      "nomeCientifico": "Tachigali glauca",
-      "nomePopular": "Tachi",
-      "d1": "0.36",
-      "d2": "",
-      "d3": "0.30",
-      "d4": "",
-      "comprimento": "",
-      "volume": 0,
-      "obs": ""
-    },
-    {
       "id": 437,
       "plaqueta": "2315",
       "pilha": "01",
@@ -7083,21 +7053,6 @@ let DADOS =
       "comprimento": "5.84",
       "volume": 1.290245819644021,
       "obs": ""
-    },
-    {
-      "id": 471,
-      "plaqueta": "2383",
-      "pilha": "",
-      "patio": "04 - Britador",
-      "nomeCientifico": "",
-      "nomePopular": "",
-      "d1": "",
-      "d2": "",
-      "d3": "",
-      "d4": "",
-      "comprimento": "",
-      "volume": 0,
-      "obs": "Anulada"
     },
     {
       "id": 472,
@@ -8745,8 +8700,12 @@ function updKPI(){
   const volT=toras.reduce((s,d)=>s+(parseFloat(d.volume)||0),0);
   const volL=lenha.reduce((s,d)=>s+(parseFloat(d.volumeM3)||0),0);
   const esp=new Set(toras.map(d=>(d.nomePopular||'').trim()).filter(Boolean));
-  document.getElementById('kvt').textContent=volT>0?volT.toFixed(3):'—';
-  document.getElementById('kvl').textContent=volL>0?volL.toFixed(3):'—';
+  
+  // Formatação em pt-BR com 2 casas decimais (ponto -> vírgula)
+  const fmt = v => v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  document.getElementById('kvt').textContent=volT>0?fmt(volT):'—';
+  document.getElementById('kvl').textContent=volL>0?fmt(volL):'—';
   document.getElementById('knt').textContent=toras.length||'—';
   document.getElementById('knl').textContent=lenha.length||'—';
   document.getElementById('kes').textContent=esp.size||'—';
